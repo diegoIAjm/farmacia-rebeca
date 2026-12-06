@@ -1,5 +1,6 @@
 import { Link, usePage } from '@inertiajs/react';
 import { useMemo, useState } from 'react';
+import { Dialog, DialogPanel } from '@headlessui/react';
 
 /* ---------- Iconos SVG inline (sin dependencias) ---------- */
 const Icon = ({ path }) => (
@@ -39,6 +40,7 @@ const menu = [
         children: [
             { label: 'POS', routeName: 'ventas.pos', permiso: 'usar_pos' },
             { label: 'Historial', routeName: 'ventas.historial', permiso: 'ver_ventas_propias' },
+            { label: 'Sucursales', routeName: 'ventas.sucursales', permiso: null, soloSuperadmin: true },
         ],
     },
     {
@@ -61,14 +63,14 @@ const menu = [
         icon: 'swap',
         children: [
             { label: 'Solicitudes', routeName: 'operaciones.solicitudes', permiso: 'crear_solicitudes' },
-            { label: 'Transferencias', routeName: 'operaciones.transferencias', permiso: 'ejecutar_transferencias' },
+            { label: 'Transferencias', routeName: 'operaciones.transferencias', permiso: 'recibir_transferencias' },
         ],
     },
     {
         label: 'Administración',
         icon: 'shield',
         children: [
-            { label: 'Usuarios', routeName: 'admin.usuarios', permiso: 'ver_usuarios' },
+            { label: 'Usuarios', routeName: 'admin.usuarios.index', permiso: 'ver_usuarios' },
             { label: 'Sucursales', routeName: 'admin.sucursales', permiso: null, soloSuperadmin: true },
             { label: 'Configuración', routeName: 'admin.configuracion', permiso: null, soloSuperadmin: true },
         ],
@@ -84,7 +86,7 @@ const menu = [
     },
 ];
 
-export default function Sidebar({ open, onClose }) {
+export default function Sidebar({ open, onClose, collapsed = false }) {
     const { auth } = usePage().props;
     const permisos = auth?.permisos ?? [];
     const esSuperadmin = auth?.user?.es_superadmin ?? false;
@@ -113,51 +115,41 @@ export default function Sidebar({ open, onClose }) {
     const [abiertos, setAbiertos] = useState(() => {
         const inicial = {};
         menuFiltrado.forEach((g) => {
-            if (g.children) inicial[g.label] = true;
+            if (g.children) inicial[g.label] = g.children.some((item) => route().current(item.routeName));
         });
         return inicial;
     });
 
-    const toggle = (label) =>
-        setAbiertos((prev) => ({ ...prev, [label]: !prev[label] }));
-
-    const currentUrl = typeof window !== 'undefined' ? window.location.pathname : '';
     const isActive = (routeName) => {
         try {
-            return route(routeName) === currentUrl;
+            return route().current(routeName);
         } catch {
             return false;
         }
     };
 
-    return (
+    const content = (
         <>
-            {/* Overlay mobile */}
-            {open && (
-                <div
-                    className="fixed inset-0 z-30 bg-black/40 lg:hidden"
-                    onClick={onClose}
-                />
-            )}
-
-            <aside
-                className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-emerald-800 text-emerald-50 transition-transform duration-200 lg:static lg:translate-x-0 ${
-                    open ? 'translate-x-0' : '-translate-x-full'
-                }`}
-            >
                 {/* Branding */}
-                <div className="flex h-16 items-center gap-3 border-b border-emerald-700 px-4">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-500 font-bold text-white">
-                        FR
+                <div className="flex h-16 items-center gap-3 border-b border-gray-100 px-4">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-teal-600 font-bold text-white">
+                        <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" className="h-6 w-6"><path d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7z" /></svg>
                     </div>
                     <div className="leading-tight">
-                        <div className="text-sm font-semibold">Farmacias Rebeca</div>
-                        <div className="text-[11px] text-emerald-200">
+                        <div className="text-base font-bold text-teal-600">Farmacias Rebeca</div>
+                        <div className="text-[11px] text-gray-400">
                             Punto de venta
                         </div>
                     </div>
                 </div>
 
+                <div className="flex items-center gap-3 border-b border-gray-100 px-5 py-6">
+                    <div aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-teal-50 text-lg font-semibold text-teal-600">{(auth?.user?.nombre || 'Administradora')[0].toUpperCase()}</div>
+                    <div className="min-w-0">
+                        <div className="truncate text-sm font-semibold text-gray-700">{auth?.user?.nombre || 'Administradora'}</div>
+                        <div className="mt-1 text-xs text-gray-400">{auth?.user?.rol_etiqueta || 'En línea'}</div>
+                    </div>
+                </div>
                 {/* Menú */}
                 <nav className="flex-1 overflow-y-auto px-2 py-4 text-sm">
                     {menuFiltrado.map((grupo) => {
@@ -166,12 +158,13 @@ export default function Sidebar({ open, onClose }) {
                             return (
                                 <Link
                                     key={grupo.label}
+                                    aria-current={active ? 'page' : undefined}
                                     href={route(grupo.routeName)}
                                     onClick={onClose}
                                     className={`mb-1 flex items-center gap-3 rounded-md px-3 py-2 transition ${
                                         active
-                                            ? 'bg-emerald-600 text-white'
-                                            : 'hover:bg-emerald-700/60'
+                                            ? 'bg-teal-50 font-semibold text-teal-600'
+                                            : 'text-gray-500 hover:bg-teal-50 hover:text-teal-600'
                                     }`}
                                 >
                                     <Icon path={icons[grupo.icon]} />
@@ -180,13 +173,16 @@ export default function Sidebar({ open, onClose }) {
                             );
                         }
 
-                        const abierto = abiertos[grupo.label];
+                        const groupActive = grupo.children.some((item) => isActive(item.routeName));
+                        const abierto = abiertos[grupo.label] ?? groupActive;
                         return (
                             <div key={grupo.label} className="mb-1">
                                 <button
                                     type="button"
-                                    onClick={() => toggle(grupo.label)}
-                                    className="flex w-full items-center justify-between rounded-md px-3 py-2 hover:bg-emerald-700/60"
+                                    onClick={() => setAbiertos((prev) => ({ ...prev, [grupo.label]: !abierto }))}
+                                    aria-expanded={abierto}
+                                    aria-controls={`menu-${grupo.icon}`}
+                                    className={`flex w-full items-center justify-between rounded-md px-3 py-3 hover:bg-teal-50 hover:text-teal-600 ${groupActive ? 'font-semibold text-teal-600' : 'text-gray-500'}`}
                                 >
                                     <span className="flex items-center gap-3">
                                         <Icon path={icons[grupo.icon]} />
@@ -210,20 +206,22 @@ export default function Sidebar({ open, onClose }) {
                                 </button>
 
                                 {abierto && (
-                                    <div className="mt-1 space-y-0.5 pl-4">
+                                    <div id={`menu-${grupo.icon}`} className="ml-5 mt-1 space-y-0.5 border-l border-gray-100 pl-3">
                                         {grupo.children.map((item) => {
                                             const active = isActive(item.routeName);
                                             return (
                                                 <Link
                                                     key={item.routeName}
+                                                    aria-current={active ? 'page' : undefined}
                                                     href={route(item.routeName)}
                                                     onClick={onClose}
-                                                    className={`block rounded-md px-3 py-2 text-[13px] transition ${
+                                                    className={`flex items-center gap-3 rounded-md px-3 py-2 text-[13px] transition ${
                                                         active
-                                                            ? 'bg-emerald-600 text-white'
-                                                            : 'text-emerald-100 hover:bg-emerald-700/60'
+                                                            ? 'bg-teal-50 font-semibold text-teal-600'
+                                                            : 'text-gray-500 text-gray-500 hover:bg-teal-50 hover:text-teal-600'
                                                     }`}
                                                 >
+                                                    <Icon path={icons[grupo.icon]} />
                                                     {item.label}
                                                 </Link>
                                             );
@@ -236,12 +234,12 @@ export default function Sidebar({ open, onClose }) {
                 </nav>
 
                 {/* Info usuario + logout */}
-                <div className="border-t border-emerald-700 p-3 text-xs">
+                <div className="border-t border-gray-100 p-3 text-xs">
                     <div className="mb-2">
-                        <div className="font-semibold text-emerald-50">
+                        <div className="font-semibold text-gray-700">
                             {auth?.user?.nombre}
                         </div>
-                        <div className="text-emerald-200">
+                        <div className="text-gray-400">
                             {auth?.user?.rol_etiqueta}
                             {auth?.user?.sucursal_nombre
                                 ? ` · ${auth.user.sucursal_nombre}`
@@ -252,13 +250,25 @@ export default function Sidebar({ open, onClose }) {
                         href={route('logout')}
                         method="post"
                         as="button"
-                        className="flex w-full items-center gap-2 rounded-md bg-emerald-900/60 px-3 py-2 text-emerald-100 hover:bg-emerald-900"
+                        className="flex w-full items-center gap-2 rounded-md bg-gray-50 px-3 py-2 text-gray-500 hover:bg-teal-50"
                     >
                         <Icon path={icons.logout} />
                         Cerrar sesión
                     </Link>
                 </div>
-            </aside>
+        </>
+    );
+
+    return (
+        <>
+            <aside id="desktop-sidebar" aria-label="Menú principal" className={`${collapsed ? 'lg:hidden' : 'lg:flex'} hidden w-64 shrink-0 flex-col border-r border-gray-100 bg-white`}>{content}</aside>
+            <Dialog open={open} onClose={onClose} className="relative z-50 lg:hidden">
+                <div className="fixed inset-0 bg-slate-900/30" aria-hidden="true" />
+                <DialogPanel aria-label="Menú principal" className="fixed inset-y-0 left-0 flex w-64 max-w-[85vw] flex-col bg-white shadow-xl">
+                    <button type="button" autoFocus onClick={onClose} aria-label="Cerrar menú" className="absolute right-2 top-16 rounded p-1 text-gray-500 hover:bg-gray-100">✕</button>
+                    {content}
+                </DialogPanel>
+            </Dialog>
         </>
     );
 }

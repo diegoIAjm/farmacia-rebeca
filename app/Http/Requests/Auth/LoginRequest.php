@@ -6,6 +6,7 @@ use Illuminate\Auth\Events\Lockout;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -35,8 +36,11 @@ class LoginRequest extends FormRequest
         $credentials = [
             'username' => $this->string('username')->toString(),
             'password' => $this->string('password')->toString(),
-            'activo'   => true, // solo usuarios activos pueden entrar
+            'activo' => true, // solo usuarios activos pueden entrar
         ];
+        if (Schema::hasColumn('users', 'es_usuario_tecnico_migracion')) {
+            $credentials['es_usuario_tecnico_migracion'] = false;
+        }
 
         if (! Auth::attempt($credentials, $this->boolean('remember'))) {
             RateLimiter::hit($this->throttleKey());

@@ -27,31 +27,33 @@ class HandleInertiaRequests extends Middleware
      *
      * @return array<string, mixed>
      */
-public function share(Request $request): array
-{
-    $user = $request->user();
+    public function share(Request $request): array
+    {
+        $user = $request->user();
 
-    return [
-        ...parent::share($request),
+        return [
+            ...parent::share($request),
 
-        'auth' => [
-            'user' => $user ? [
-                'id'              => $user->id,
-                'nombre'          => $user->nombre,
-                'username'        => $user->username,
-                'rol'             => $user->role?->nombre,
-                'rol_etiqueta'    => $user->role?->etiqueta,
-                'sucursal_id'     => $user->sucursal_id,
-                'sucursal_nombre' => $user->sucursal?->nombre,
-                'es_superadmin'   => $user->esSuperadmin(),
-            ] : null,
-            'permisos' => $user ? $user->permisos() : [],
-        ],
+            'auth' => [
+                'user' => $user ? [
+                    'id' => $user->id,
+                    'nombre' => $user->nombre,
+                    'username' => $user->username,
+                    'email' => $user->email,
+                    'rol' => $user->role?->nombre,
+                    'rol_etiqueta' => $user->role?->etiqueta,
+                    'sucursal_id' => $user->sucursal_id,
+                    'sucursal_nombre' => $user->sucursal?->nombre,
+                    'es_superadmin' => $user->esSuperadmin(),
+                ] : null,
+                'permisos' => $user ? $user->permisos() : [],
+            ],
 
-        'flash' => [
-            'success' => fn () => $request->session()->get('success'),
-            'error'   => fn () => $request->session()->get('error'),
-        ],
-    ];
-}
+            'flash' => [
+                'success' => fn () => $request->session()->get('success'),
+                'error' => fn () => $request->session()->get('error'),
+                'venta_id' => fn () => $request->session()->get('venta_id'),
+            ],
+        ];
+    }
 }

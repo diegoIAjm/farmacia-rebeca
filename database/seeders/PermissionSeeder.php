@@ -25,7 +25,7 @@ class PermissionSeeder extends Seeder
             ['nombre' => 'ver_productos',       'etiqueta' => 'Ver productos',       'modulo' => 'productos'],
             ['nombre' => 'crear_productos',     'etiqueta' => 'Crear productos',     'modulo' => 'productos'],
             ['nombre' => 'editar_productos',    'etiqueta' => 'Editar productos',    'modulo' => 'productos'],
-            ['nombre' => 'eliminar_productos',  'etiqueta' => 'Desactivar productos','modulo' => 'productos'],
+            ['nombre' => 'eliminar_productos',  'etiqueta' => 'Desactivar productos', 'modulo' => 'productos'],
 
             // Módulo Inventario
             ['nombre' => 'ver_inventario',      'etiqueta' => 'Ver inventario',      'modulo' => 'inventario'],
@@ -34,19 +34,20 @@ class PermissionSeeder extends Seeder
 
             // Módulo Ventas
             ['nombre' => 'usar_pos',            'etiqueta' => 'Usar el POS',         'modulo' => 'ventas'],
-            ['nombre' => 'ver_ventas_propias',  'etiqueta' => 'Ver sus propias ventas','modulo' => 'ventas'],
-            ['nombre' => 'ver_ventas_todas',    'etiqueta' => 'Ver todas las ventas','modulo' => 'ventas'],
+            ['nombre' => 'ver_ventas_propias',  'etiqueta' => 'Ver sus propias ventas', 'modulo' => 'ventas'],
+            ['nombre' => 'ver_ventas_todas',    'etiqueta' => 'Ver todas las ventas', 'modulo' => 'ventas'],
             ['nombre' => 'anular_ventas',       'etiqueta' => 'Anular ventas',       'modulo' => 'ventas'],
 
             // Módulo Caja
-            ['nombre' => 'hacer_corte_caja',    'etiqueta' => 'Realizar corte de caja','modulo' => 'caja'],
+            ['nombre' => 'hacer_corte_caja',    'etiqueta' => 'Realizar corte de caja', 'modulo' => 'caja'],
             ['nombre' => 'ver_cortes_caja',     'etiqueta' => 'Ver cortes de caja',  'modulo' => 'caja'],
 
             // Módulo Solicitudes / Transferencias
             ['nombre' => 'crear_solicitudes',   'etiqueta' => 'Crear solicitudes',   'modulo' => 'solicitudes'],
             ['nombre' => 'aprobar_solicitudes', 'etiqueta' => 'Aprobar solicitudes', 'modulo' => 'solicitudes'],
-            ['nombre' => 'rechazar_solicitudes','etiqueta' => 'Rechazar solicitudes','modulo' => 'solicitudes'],
+            ['nombre' => 'rechazar_solicitudes', 'etiqueta' => 'Rechazar solicitudes', 'modulo' => 'solicitudes'],
             ['nombre' => 'ejecutar_transferencias', 'etiqueta' => 'Ejecutar transferencias', 'modulo' => 'solicitudes'],
+            ['nombre' => 'recibir_transferencias', 'etiqueta' => 'Confirmar recepción de transferencias', 'modulo' => 'solicitudes'],
 
             // Módulo Reportes
             ['nombre' => 'ver_reportes_sucursal',   'etiqueta' => 'Ver reportes de su sucursal', 'modulo' => 'reportes'],

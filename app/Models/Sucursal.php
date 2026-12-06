@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Auditable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Sucursal extends Model
 {
-    use HasFactory;
+    use Auditable, HasFactory;
+
+    protected string $etiquetaAuditoria = 'sucursal';
 
     protected $table = 'sucursales';
 

@@ -1,0 +1,33 @@
+.sale-detail { display: flex; flex-direction: column; height: calc(100dvh - 140px); min-height: 480px; overflow: hidden; border-radius: 14px; background: white; color: #34495e; box-shadow: 0 3px 20px #00000008; font-family: 'Segoe UI', Arial, sans-serif; }
+.sale-detail-header { display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; min-height: 53px; padding: 15px 24px; border-bottom: 1px solid #dce0e5; }
+.sale-detail-header h1 { display: flex; align-items: center; gap: 16px; margin: 0; font-size: 14px; font-weight: 400; }
+.sale-detail-header button { color: #6c757d; }
+.sale-detail-body { flex: 1; min-height: 0; overflow-y: auto; padding: 25px 24px 30px; }
+.sale-detail-fields { display: grid; gap: 15px; }
+.sale-detail-fields-four { grid-template-columns: repeat(4,minmax(0,1fr)); }
+.sale-detail-fields-three { grid-template-columns: repeat(3,minmax(0,1fr)); margin-top: 9px; }
+.sale-detail-fields label { color: #515a63; font-size: 11px; font-weight: 700; }
+.sale-detail-fields input { display: block; width: 100%; height: 28px; min-width: 0; margin-top: 5px; padding: 5px 8px; border: 1px solid #cbd3dc; border-radius: 3px; background: #f8f9fa; font: inherit; font-size: 11px; font-weight: 400; color: #495057; }
+.sale-detail-products-title { display: flex; align-items: center; gap: 16px; margin: 24px 0 32px; padding-bottom: 9px; border-bottom: 2px solid #28a745; font-size: 14px; font-weight: 400; }
+.sale-detail-products-title span { display: inline-flex; justify-content: center; align-items: center; min-width: 22px; height: 21px; border-radius: 6px; background: #0d6efd; color: white; font-size: 12px; font-weight: 700; }
+.sale-detail-products { display: flex; flex-wrap: wrap; align-items: stretch; gap: 16px; }
+.sale-detail-product { display: flex; flex-direction: column; width: 245px; min-height: 320px; padding: 12px; border: 1px solid #dce0e5; border-radius: 9px; box-shadow: 0 2px 5px #00000009; }
+.sale-detail-product-image { display: flex; justify-content: center; align-items: center; height: 144px; }
+.sale-detail-product-image svg { width: 160px; height: 125px; }
+.sale-detail-product h3 { margin: 17px 0 23px; text-align: center; color: #343a40; font-size: 12px; font-weight: 600; }
+.sale-detail-price { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 0 0 12px; color: #28a745; font-size: 12px; font-weight: 700; }
+.sale-detail-quantity { margin-bottom: 8px; text-align: center; color: #6c757d; font-size: 11px; }
+.sale-detail-product dl { margin-top: auto; font-size: 11px; color: #343a40; }
+.sale-detail-product dl > div { display: flex; justify-content: space-between; padding: 9px 0; }
+.sale-detail-product-total { border-top: 1px solid #dce0e5; color: #28a745; font-size: 13px; font-weight: 700; }
+.sale-detail-totals { margin-top: 40px; padding: 14px 15px; border-radius: 9px; background: #f8f9fa; font-size: 12px; }
+.sale-detail-totals > div { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid #dce0e5; }
+.sale-detail-totals dt { font-weight: 700; }
+.sale-detail-grand-total { color: #28a745; font-size: 14px; }
+.sale-detail-footer { display: flex; flex-wrap: wrap; justify-content: flex-end; flex-shrink: 0; gap: 10px; padding: 16px 24px; border-top: 1px solid #dce0e5; }
+.sale-detail-footer button { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 39px; padding: 9px 12px; border-radius: 6px; color: white; font-size: 14px; }
+.sale-detail-pdf { background: #0d6efd; }
+.sale-detail-delete { background: #dc3545; }
+.sale-detail-footer button:hover { filter: brightness(.92); }
+@media (max-width: 700px) { .sale-detail-fields-four, .sale-detail-fields-three { grid-template-columns: repeat(2,minmax(0,1fr)); } .sale-detail-product { width: min(245px,100%); } .sale-detail-body { padding: 20px 16px; } }
+@media print { body * { visibility: hidden; } .sale-detail, .sale-detail * { visibility: visible; } .sale-detail { position: absolute; inset: 0 auto auto 0; width: 100%; height: auto; min-height: 0; box-shadow: none; overflow: visible; } .sale-detail-body { overflow: visible; } .sale-detail-no-print { display: none !important; } .sale-detail-product { break-inside: avoid; } }

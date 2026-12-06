@@ -1,0 +1,17 @@
+.reports-table th, .reports-table td { padding: 16px 20px; border-bottom: 1px solid #f1f3f5; color: #6b7280; }
+.reports-table thead th { background: #f9fafb; font-size: 12px; font-weight: 600; color: #9ca3af; }
+.reports-table tbody tr:hover { background: #fafbfc; }
+.reports-table tfoot { background: #f0fdfa; }
+@media print {
+    @page { size: A4 landscape; margin: 12mm; }
+    body { background: white !important; }
+    body * { visibility: hidden; }
+    .reports-page, .reports-page * { visibility: visible; }
+    .reports-page { position: absolute; top: 0; left: 0; width: 100%; max-width: none; margin: 0; padding: 0; }
+    .reports-no-print { display: none !important; }
+    .reports-card { border: 0; box-shadow: none; overflow: visible; }
+    .reports-table { overflow: visible; }
+    .reports-table table { min-width: 0; }
+    .reports-table tr { break-inside: avoid; }
+    .reports-page * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}

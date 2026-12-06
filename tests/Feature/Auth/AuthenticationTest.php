@@ -22,7 +22,7 @@ class AuthenticationTest extends TestCase
         $user = User::factory()->create();
 
         $response = $this->post('/login', [
-            'email' => $user->email,
+            'username' => $user->username,
             'password' => 'password',
         ]);
 
@@ -35,11 +35,37 @@ class AuthenticationTest extends TestCase
         $user = User::factory()->create();
 
         $this->post('/login', [
-            'email' => $user->email,
+            'username' => $user->username,
             'password' => 'wrong-password',
         ]);
 
         $this->assertGuest();
+    }
+
+    public function test_inactive_users_can_not_authenticate(): void
+    {
+        $user = User::factory()->create(['activo' => false]);
+
+        $this->post('/login', [
+            'username' => $user->username,
+            'password' => 'password',
+        ]);
+
+        $this->assertGuest();
+    }
+
+    public function test_public_registration_is_disabled(): void
+    {
+        $this->get('/register')->assertNotFound();
+    }
+
+    public function test_cuenta_tecnica_no_puede_iniciar_sesion(): void
+    {
+        $user = User::factory()->create(['activo' => false, 'es_usuario_tecnico_migracion' => true]);
+        $this->post('/login', ['username' => $user->username, 'password' => 'password']);
+        $this->assertGuest();
+        $this->assertSame([], $user->permisos());
+        $this->assertFalse($user->esSuperadmin());
     }
 
     public function test_users_can_logout(): void

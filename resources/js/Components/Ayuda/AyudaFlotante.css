@@ -1,0 +1,31 @@
+/* Botón flotante */
+.ayuda-boton { box-shadow: 0 10px 25px -5px rgb(13 148 136 / 0.45), 0 4px 10px -4px rgb(13 148 136 / 0.4); }
+.ayuda-boton:hover .ayuda-boton-icono { transform: rotate(-12deg) scale(1.08); }
+.ayuda-boton-icono { transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.ayuda-boton-nuevo .ayuda-boton-icono { animation: ayuda-saludo 3.2s ease-in-out infinite; }
+.ayuda-etiqueta { opacity: 0; transform: translateX(8px); transition: opacity 0.2s ease, transform 0.25s ease; pointer-events: none; }
+.ayuda-boton:hover + .ayuda-etiqueta,
+.ayuda-boton:focus-visible + .ayuda-etiqueta { opacity: 1; transform: translateX(0); }
+
+/* Cabecera */
+.ayuda-cabecera-icono { animation: ayuda-flotar 3.5s ease-in-out infinite; }
+.ayuda-burbuja { position: absolute; border-radius: 9999px; background: rgb(255 255 255 / 0.12); }
+
+/* Pasos */
+.ayuda-paso-adelante { animation: ayuda-entrar-derecha 0.38s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.ayuda-paso-atras { animation: ayuda-entrar-izquierda 0.38s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.ayuda-paso-icono { animation: ayuda-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.08s both; }
+.ayuda-aparecer { animation: ayuda-aparecer 0.4s ease-out both; }
+
+@keyframes ayuda-entrar-derecha { from { opacity: 0; transform: translateX(36px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes ayuda-entrar-izquierda { from { opacity: 0; transform: translateX(-36px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes ayuda-pop { 0% { opacity: 0; transform: scale(0.4) rotate(-15deg); } 100% { opacity: 1; transform: scale(1) rotate(0); } }
+@keyframes ayuda-aparecer { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes ayuda-flotar { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes ayuda-saludo { 0%, 80%, 100% { transform: rotate(0); } 84% { transform: rotate(-16deg); } 88% { transform: rotate(14deg); } 92% { transform: rotate(-10deg); } 96% { transform: rotate(6deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+    .ayuda-boton-icono, .ayuda-cabecera-icono, .ayuda-paso-adelante, .ayuda-paso-atras, .ayuda-paso-icono, .ayuda-aparecer, .ayuda-boton-nuevo .ayuda-boton-icono { animation: none; transition: none; }
+}
+
+@media print { .ayuda-flotante { display: none !important; } }
