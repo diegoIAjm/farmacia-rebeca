@@ -15,7 +15,7 @@ const estados = {
     cancelada: { label: 'Cancelada', clase: 'approved-badge approved-badge-muted' },
 };
 const inputClass = 'mt-1 block w-full rounded-md border-gray-300 text-sm focus:border-teal-500 focus:ring-teal-500';
-const historicoNoOperativo = 'Registro histórico importado del sistema antiguo: no se puede transferir desde el sistema nuevo.';
+const historicoNoOperativo = 'Solicitud cerrada: no admite nuevas transferencias.';
 
 /* «2026-02-22», «2026-02-22T19:55:36-04:00» o «28/2/2026» → «22/02/2026». */
 const fechaCorta = (valor) => {

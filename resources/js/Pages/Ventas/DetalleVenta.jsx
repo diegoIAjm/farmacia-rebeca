@@ -8,14 +8,14 @@ import { bs, fechaHora, pagos } from './Historial';
 import './DetalleVenta.css';
 
 const fecha = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString('es-BO');
-/* Explica el estado de los productos de una venta importada, sin alterar sus importes. */
+/* Aviso solo cuando la información de productos está incompleta o no cuadra con el total; si está completa, nada. */
 const avisoDetalles = (venta) => ({
     completo: '',
-    completo_con_diferencia_minima: ` La suma de los productos difiere en ${bs(venta.diferencia_detalles)} del total registrado (redondeo del sistema antiguo).`,
-    sin_detalles_en_origen: ' El sistema antiguo no registró productos para esta venta; solo se conoce el total pagado.',
-    incompleto: ` Los productos registrados en el sistema antiguo no cubren el total (diferencia ${bs(venta.diferencia_detalles)}).`,
-    id_duplicado_sin_asignar: ' Su ID original se repite en otra venta y sus productos no pueden asignarse con certeza; quedan pendientes de revisión.',
-}[venta.detalles_estado] ?? (venta.detalles_pendientes ? ' Los productos vendidos aún no se han incorporado; solo se conoce el total pagado.' : ''));
+    completo_con_diferencia_minima: `La suma de los productos difiere en ${bs(venta.diferencia_detalles)} del total registrado por redondeo.`,
+    sin_detalles_en_origen: 'Esta venta no tiene productos registrados; solo se conoce el total pagado.',
+    incompleto: `Los productos registrados no cubren el total de la venta (diferencia ${bs(venta.diferencia_detalles)}).`,
+    id_duplicado_sin_asignar: 'Los productos de esta venta están pendientes de asignación; solo se conoce el total pagado.',
+}[venta.detalles_estado] ?? (venta.detalles_pendientes ? 'Los productos de esta venta no están disponibles; solo se conoce el total pagado.' : ''));
 /* «10.0000» → «10», «1.5000» → «1.5». */
 const porcentaje = (valor) => String(valor).replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '');
 const importe = (valor) => (valor === null || valor === undefined ? 'No registrado' : bs(valor));
@@ -34,7 +34,7 @@ export default function DetalleVenta({ venta, puede }) {
                     {anulada && <div role="status" className="mb-4 flex gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700"><TriangleAlert size={18} className="shrink-0" aria-hidden="true" /><p><strong>Venta anulada</strong> por {venta.anulada_por ?? '—'} el {venta.anulada_at ? fechaHora(venta.anulada_at) : '—'}. Motivo: {venta.motivo_anulacion}</p></div>}
                     <div className="sale-detail-fields sale-detail-fields-four">{[['Código', venta.codigo], ['Fecha y hora', fechaHora(venta.fecha)], ['Usuario', venta.usuario ?? '—'], ['Tipo de pago', pagos[venta.metodo_pago]?.label ?? venta.metodo_pago]].map(([label, valor]) => <label key={label}>{label}<input readOnly value={valor} /></label>)}</div>
                     <div className="sale-detail-fields sale-detail-fields-three">{[['Cliente', venta.cliente_nombre], ['Documento', venta.cliente_documento], ['Estado', anulada ? 'Anulada' : 'Completada']].map(([label, valor]) => <label key={label}>{label}<input readOnly value={valor} /></label>)}</div>
-                    {venta.es_historica && <div role="status" className="mb-4 flex gap-2 rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700"><TriangleAlert size={18} className="shrink-0" aria-hidden="true" /><p><strong>Venta importada del sistema antiguo</strong> (ID original {venta.codigo_original}).{avisoDetalles(venta)}</p></div>}
+                    {venta.es_historica && avisoDetalles(venta) && <div role="status" className="mb-4 flex gap-2 rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700"><TriangleAlert size={18} className="shrink-0" aria-hidden="true" /><p>{avisoDetalles(venta)}</p></div>}
                     <h2 className="sale-detail-products-title"><Boxes size={19} aria-hidden="true" />Productos vendidos<span>{venta.detalles.length}</span></h2>
                     <div className="sale-detail-products">{venta.detalles.map((detalle) => <article key={detalle.id} className="sale-detail-product">
                         <div className="sale-detail-product-image"><ProductoImagen src={detalle.imagen_url} alt={detalle.producto} className="h-28 w-28" /></div>

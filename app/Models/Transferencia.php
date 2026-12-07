@@ -320,7 +320,7 @@ class Transferencia extends Model
     private function asegurarEnTransito(): void
     {
         if ($this->es_historica) {
-            throw ValidationException::withMessages(['estado' => 'Las transferencias hist?ricas no se pueden modificar mediante el flujo operativo.']);
+            throw ValidationException::withMessages(['estado' => 'Esta transferencia está cerrada y no admite cambios.']);
         }
 
         if ($this->estado !== 'en_transito') {

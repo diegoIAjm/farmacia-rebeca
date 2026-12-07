@@ -143,7 +143,7 @@ class VentaController extends Controller
 
             Auditoria::registrar(
                 accion: 'VENTA',
-                descripcion: "Registró la venta {$venta->codigo} por Bs {$venta->total} ({$venta->metodo_pago}).",
+                descripcion: "Registró la venta {$venta->codigo} por Bs {$this->importeMensaje($venta->total)} ({$venta->metodo_pago}).",
                 entidad: $venta,
                 datosNuevos: [
                     'codigo' => $venta->codigo,
@@ -159,7 +159,7 @@ class VentaController extends Controller
         });
 
         return redirect()->back()
-            ->with('success', "Venta {$venta->codigo} registrada por Bs {$venta->total}.")
+            ->with('success', "Venta {$venta->codigo} registrada por Bs {$this->importeMensaje($venta->total)}.")
             ->with('venta_id', $venta->id);
     }
 
@@ -262,7 +262,7 @@ class VentaController extends Controller
             $venta = Venta::whereKey($venta->id)->lockForUpdate()->firstOrFail();
 
             if ($venta->es_historica) {
-                throw ValidationException::withMessages(['motivo' => 'Las ventas hist?ricas no se pueden anular mediante el flujo operativo.']);
+                throw ValidationException::withMessages(['motivo' => 'Esta venta está cerrada y no se puede anular.']);
             }
 
             if ($venta->estado !== 'completada') {
@@ -283,7 +283,7 @@ class VentaController extends Controller
 
             Auditoria::registrar(
                 accion: 'ANULAR_VENTA',
-                descripcion: "Anuló la venta {$venta->codigo} por Bs {$venta->total}. Motivo: {$motivo}",
+                descripcion: "Anuló la venta {$venta->codigo} por Bs {$this->importeMensaje($venta->total)}. Motivo: {$motivo}",
                 entidad: $venta,
                 datosAnteriores: ['estado' => 'completada'],
                 datosNuevos: ['estado' => 'anulada', 'motivo' => $motivo],
@@ -474,5 +474,16 @@ class VentaController extends Controller
             ->distinct()->pluck('usuario_original')->map(fn (string $nombre): array => ['id' => 'original:'.$nombre, 'nombre' => $nombre]);
 
         return $cuentas->concat($originales)->sortBy('nombre', SORT_NATURAL | SORT_FLAG_CASE)->values()->all();
+    }
+
+    /**
+     * Importe para mensajes al usuario: dos decimales, o los necesarios si el valor tiene más precisión real.
+     */
+    private function importeMensaje(string $valor): string
+    {
+        $texto = (string) BigDecimal::of($valor);
+        [$entero, $decimales] = array_pad(explode('.', $texto, 2), 2, '');
+
+        return $entero.'.'.str_pad(rtrim($decimales, '0'), 2, '0');
     }
 }

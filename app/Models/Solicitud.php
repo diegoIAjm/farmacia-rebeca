@@ -192,7 +192,7 @@ class Solicitud extends Model
     public function asegurarEstado(string ...$estados): void
     {
         if ($this->es_historica) {
-            throw ValidationException::withMessages(['estado' => 'Las solicitudes hist?ricas no se pueden modificar mediante el flujo operativo.']);
+            throw ValidationException::withMessages(['estado' => 'Esta solicitud está cerrada y no admite cambios.']);
         }
 
         if (! in_array($this->estado, $estados, true)) {
